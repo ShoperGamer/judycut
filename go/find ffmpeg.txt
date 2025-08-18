@@ -1,0 +1,8 @@
+Select to your PC OS
+https://github.com/BtbN/FFmpeg-Builds/releases
+
+I use ...-gpl.zip
+/bin/FFmpeg.exe
+
+And Move Files to
+/judycut/go/ *Move it here*

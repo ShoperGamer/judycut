@@ -1,4 +1,7 @@
+// src/compo/ExportModal.tsx
 import React, { useState } from 'react';
+import { useLanguage } from '../compo/LanguageContext'; // เพิ่มบรรทัดนี้
+import { translations } from '../compo/LanguageContext'; // เพิ่มบรรทัดนี้
 
 interface ExportModalProps {
   onClose: () => void;
@@ -6,85 +9,71 @@ interface ExportModalProps {
 }
 
 const ExportModal: React.FC<ExportModalProps> = ({ onClose, onExport }) => {
-  const [resolution, setResolution] = useState('1080p'); // แก้จาก '1080' เป็น '1080p'
+  const [resolution, setResolution] = useState('1920x1080');
   const [frameRate, setFrameRate] = useState(30);
-
-  const handleExport = () => {
-    onExport(resolution, frameRate);
-  };
+  
+  // เพิ่มส่วนนี้
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 backdrop-blur-sm">
-      <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl w-full max-w-md p-6 border border-gray-700">
-        <div className="flex justify-between items-center mb-6">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+      <div className="bg-gradient-to-b from-gray-800 to-gray-900 border border-gray-700 rounded-xl p-6 max-w-md w-full shadow-2xl">
+        <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold flex items-center">
-            <span className="i-lucide-settings-2 mr-2 text-indigo-400"></span>
-            Export Settings
+            <span className="i-lucide-download mr-2 text-indigo-400"></span>
+            {t.exportVideo} {/* แก้ไข */}
           </h2>
           <button 
             onClick={onClose}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-gray-400 hover:text-white transition-colors duration-200 p-1 rounded-full hover:bg-gray-700"
           >
-            <span className="i-lucide-x text-xl"></span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
         
-        <div className="space-y-6">
+        <div className="space-y-5">
           <div>
-            <label className="block mb-3 text-lg font-medium">Resolution</label>
-            <div className="grid grid-cols-3 gap-3">
-              {['720p', '1080p', '4K'].map(res => ( // แก้จาก ['720', '1080', '4K']
-                <button
-                  key={res}
-                  onClick={() => setResolution(res)}
-                  className={`py-3 rounded-xl flex flex-col items-center justify-center transition-all ${
-                    resolution === res 
-                      ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 shadow-lg' 
-                      : 'bg-gray-700 hover:bg-gray-600'
-                  }`}
-                >
-                  <span className="text-2xl font-bold">{res}</span>
-                  <span className="text-xs opacity-80">pixels</span>
-                </button>
-              ))}
-            </div>
+            <label className="block mb-2 text-gray-300">{t.resolution}</label> {/* แก้ไข */}
+            <select 
+              className="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              value={resolution}
+              onChange={e => setResolution(e.target.value)}
+            >
+              <option value="640x360">640x360 (360p)</option>
+              <option value="1280x720">1280x720 (720p)</option>
+              <option value="1920x1080">1920x1080 (1080p)</option>
+              <option value="2560x1440">2560x1440 (1440p)</option>
+              <option value="3840x2160">3840x2160 (4K)</option>
+            </select>
           </div>
-          
           <div>
-            <label className="block mb-3 text-lg font-medium">Frame Rate</label>
-            <div className="grid grid-cols-3 gap-3">
-              {[15, 30, 60].map(fps => (
-                <button
-                  key={fps}
-                  onClick={() => setFrameRate(fps)}
-                  className={`py-3 rounded-xl flex flex-col items-center justify-center transition-all ${
-                    frameRate === fps 
-                      ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 shadow-lg' 
-                      : 'bg-gray-700 hover:bg-gray-600'
-                  }`}
-                >
-                  <span className="text-2xl font-bold">{fps}</span>
-                  <span className="text-xs opacity-80">fps</span>
-                </button>
-              ))}
-            </div>
+            <label className="block mb-2 text-gray-300">{t.frameRate}</label> {/* แก้ไข */}
+            <input
+              type="number"
+              className="w-full bg-gray-800 border border-gray-700 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              value={frameRate}
+              onChange={e => setFrameRate(parseInt(e.target.value) || 30)}
+              min="1"
+              max="60"
+            />
           </div>
-          
-          <div className="flex justify-end space-x-3 pt-4">
-            <button 
-              onClick={onClose}
-              className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 rounded-lg transition-all"
-            >
-              Cancel
-            </button>
-            <button 
-              onClick={handleExport}
-              className="px-5 py-2.5 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 rounded-lg flex items-center transition-all shadow-lg"
-            >
-              <span className="i-lucide-download mr-2"></span>
-              Export Video
-            </button>
-          </div>
+        </div>
+        <div className="mt-6 flex justify-end space-x-3">
+          <button
+            onClick={onClose}
+            className="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 rounded-lg transition-all duration-200 hover:scale-105"
+          >
+            {t.cancel} {/* แก้ไข */}
+          </button>
+          <button
+            onClick={() => onExport(resolution, frameRate)}
+            className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-lg transition-all duration-200 hover:scale-105 shadow-md"
+          >
+            {t.export} {/* แก้ไข */}
+          </button>
         </div>
       </div>
     </div>

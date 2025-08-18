@@ -1,0 +1,3 @@
+cd judycut
+
+npm run dev
